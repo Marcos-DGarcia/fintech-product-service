@@ -1,4 +1,18 @@
 package com.marcos.fintech_productservice.dto;
 
-public class ProductResponseDTO {
+import java.time.LocalDateTime;
+
+public record ProductResponseDTO (Long id,
+                                  Long userId,
+                                  boolean active,
+                                  LocalDateTime creationDate){
 }
+
+
+
+
+
+
+
+
+
