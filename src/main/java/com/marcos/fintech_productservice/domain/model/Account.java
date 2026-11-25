@@ -1,5 +1,10 @@
+
 package com.marcos.fintech_productservice.domain.model;
-import jakarta.persistence.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -22,6 +27,7 @@ public class Account extends Product {
     public Account() {
     }
 
+
     // Constructor
     public Account(
             Long userId,
@@ -37,15 +43,32 @@ public class Account extends Product {
         this.currency = currency;
     }
 
+
     // Getters
-    public String getAccountNumber() {return accountNumber;}
-    public BigDecimal getBalance() {return balance;}
-    public String getCurrency() {return currency;}
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
 
     // Setters
-    public void setAccountNumber(String accountNumber) {this.accountNumber = accountNumber;}
-    public void setBalance(BigDecimal balance) {this.balance = balance;}
-    public void setCurrency(String currency) {this.currency = currency;}
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
+    }
 
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
 
 }

@@ -27,11 +27,11 @@ public class Transaction {
     private String description;
 
     @ManyToOne
-    @JoinColumn(name ="origin_account_id",nullable = false)
+    @JoinColumn(name ="origin_account_id")
     private Account originAccount;
 
     @ManyToOne
-    @JoinColumn(name = "destination_account_id", nullable = false)
+    @JoinColumn(name = "destination_account_id")
     private Account destinationAccount;
 
     //Empty constructor

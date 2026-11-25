@@ -11,7 +11,7 @@ import java.util.List;
 
 @Service
 public class ProductService {
-
+    // Attributes
     private final ProductRepositoryPort productRepositoryPort;
     private final ProductMapper productMapper;
 
@@ -44,4 +44,13 @@ public class ProductService {
 
         return productMapper.toResponseDTO(product);
     }
+    // FIND BY USER ID
+    public List<ProductResponseDTO> findByUserId(Long userId) {
+
+        return productRepositoryPort.findByUserId(userId)
+                .stream()
+                .map(productMapper::toResponseDTO)
+                .toList();
+    }
+
 }
