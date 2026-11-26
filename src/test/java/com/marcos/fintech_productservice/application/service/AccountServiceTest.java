@@ -5,6 +5,8 @@ import com.marcos.fintech_productservice.domain.model.Account;
 import com.marcos.fintech_productservice.domain.port.AccountRepositoryPort;
 import com.marcos.fintech_productservice.dto.AccountCreateDTO;
 import com.marcos.fintech_productservice.dto.AccountResponseDTO;
+import com.marcos.fintech_productservice.exception.AccountHasBalanceException;
+import com.marcos.fintech_productservice.exception.AccountInactiveException;
 import com.marcos.fintech_productservice.exception.InsufficientFundsException;
 import com.marcos.fintech_productservice.mapper.AccountMapper;
 
@@ -14,10 +16,10 @@ import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -303,5 +305,178 @@ public class AccountServiceTest {
 
         verify(accountRepository, never()).save(any(Account.class));
     }
+
+    // DEACTIVATE - ACCOUNT HAS BALANCE
+    @Test
+    void shouldRejectDeactivationWhenAccountHasBalance() {
+
+        // Given
+        Account account1 = new Account(
+                7L,
+                true,
+                LocalDateTime.now(),
+                "ACC-001",
+                BigDecimal.ZERO,
+                "ARS"
+        );
+
+        Account account2 = new Account(
+                7L,
+                true,
+                LocalDateTime.now(),
+                "ACC-002",
+                new BigDecimal("500.00"),
+                "ARS"
+        );
+
+        when(accountRepository.findByUserId(7L))
+                .thenReturn(List.of(account1, account2));
+
+
+        // When
+        AccountHasBalanceException exception = assertThrows(
+                AccountHasBalanceException.class,
+                () -> accountService.deactivateByUserId(7L)
+        );
+
+
+        // Then
+        assertEquals(
+                "User cannot be deactivated because one or more accounts have a non-zero balance",
+                exception.getMessage()
+        );
+
+        assertTrue(account1.isActive());
+        assertTrue(account2.isActive());
+
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    // DEACTIVATE - ZERO BALANCES
+    @Test
+    void shouldDeactivateAccountsWhenBalancesAreZero() {
+
+        // Given
+        Account account1 = new Account(
+                7L,
+                true,
+                LocalDateTime.now(),
+                "ACC-001",
+                BigDecimal.ZERO,
+                "ARS"
+        );
+
+        Account account2 = new Account(
+                7L,
+                true,
+                LocalDateTime.now(),
+                "ACC-002",
+                new BigDecimal("0.00"),
+                "ARS"
+        );
+
+        when(accountRepository.findByUserId(7L))
+                .thenReturn(List.of(account1, account2));
+
+
+        // When
+        accountService.deactivateByUserId(7L);
+
+
+        // Then
+        assertFalse(account1.isActive());
+        assertFalse(account2.isActive());
+
+        verify(accountRepository).save(account1);
+        verify(accountRepository).save(account2);
+    }
+
+    // DEPOSIT - INACTIVE ACCOUNT
+    @Test
+    void shouldRejectDepositIntoInactiveAccount() {
+
+        // Given
+        Account account = new Account(
+                7L,
+                false,
+                LocalDateTime.now(),
+                "ACC-100",
+                BigDecimal.ZERO,
+                "ARS"
+        );
+
+        when(accountRepository.findById(1L))
+                .thenReturn(Optional.of(account));
+
+
+        // When
+        AccountInactiveException exception = assertThrows(
+                AccountInactiveException.class,
+                () -> accountService.deposit(
+                        1L,
+                        new BigDecimal("200.00")
+                )
+        );
+
+
+        // Then
+        assertEquals(
+                "Account is inactive",
+                exception.getMessage()
+        );
+
+        assertEquals(
+                BigDecimal.ZERO,
+                account.getBalance()
+        );
+
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    // WITHDRAW - INACTIVE ACCOUNT
+    @Test
+    void shouldRejectWithdrawalFromInactiveAccount() {
+
+        // Given
+        Account account = new Account(
+                7L,
+                false,
+                LocalDateTime.now(),
+                "ACC-100",
+                new BigDecimal("500.00"),
+                "ARS"
+        );
+
+        when(accountRepository.findById(1L))
+                .thenReturn(Optional.of(account));
+
+
+        // When
+        AccountInactiveException exception = assertThrows(
+                AccountInactiveException.class,
+                () -> accountService.withdraw(
+                        1L,
+                        new BigDecimal("100.00")
+                )
+        );
+
+
+        // Then
+        assertEquals(
+                "Account is inactive",
+                exception.getMessage()
+        );
+
+        assertEquals(
+                new BigDecimal("500.00"),
+                account.getBalance()
+        );
+
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+
+
+
 
 }

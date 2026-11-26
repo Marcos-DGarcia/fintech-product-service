@@ -7,13 +7,7 @@ import com.marcos.fintech_productservice.dto.AccountResponseDTO;
 
 import jakarta.validation.Valid;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -63,6 +57,15 @@ public class AccountController {
             @PathVariable Long userId
     ) {
         return accountService.findByUserId(userId);
+    }
+
+    // DEACTIVATE ACCOUNTS BY USER ID
+    @PutMapping("/user/{userId}/deactivate")
+    public void deactivateByUserId(
+            @PathVariable Long userId
+    ) {
+
+        accountService.deactivateByUserId(userId);
     }
 
 

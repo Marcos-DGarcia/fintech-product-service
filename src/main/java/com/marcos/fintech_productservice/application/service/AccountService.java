@@ -5,6 +5,8 @@ import com.marcos.fintech_productservice.domain.model.Account;
 import com.marcos.fintech_productservice.domain.port.AccountRepositoryPort;
 import com.marcos.fintech_productservice.dto.AccountCreateDTO;
 import com.marcos.fintech_productservice.dto.AccountResponseDTO;
+import com.marcos.fintech_productservice.exception.AccountHasBalanceException;
+import com.marcos.fintech_productservice.exception.AccountInactiveException;
 import com.marcos.fintech_productservice.exception.AccountNotFoundException;
 import com.marcos.fintech_productservice.exception.InsufficientFundsException;
 import com.marcos.fintech_productservice.mapper.AccountMapper;
@@ -84,6 +86,34 @@ public class AccountService {
                 .toList();
     }
 
+    // DEACTIVATE ACCOUNTS BY USER ID
+    @Transactional
+    public void deactivateByUserId(Long userId) {
+
+        // Find user accounts
+        List<Account> accounts = accountRepository.findByUserId(userId);
+
+        // Check balances
+        for (Account account : accounts) {
+
+            if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+
+                throw new AccountHasBalanceException(
+                        "User cannot be deactivated because one or more accounts have a non-zero balance"
+                );
+            }
+        }
+
+        // Deactivate accounts
+        for (Account account : accounts) {
+
+            account.deactivate();
+
+            accountRepository.save(account);
+        }
+    }
+
+
 
     // FIND ALL
     public List<AccountResponseDTO> findAll() {
@@ -93,6 +123,7 @@ public class AccountService {
                 .map(accountMapper::toDto)
                 .toList();
     }
+
 
 
     // DEPOSIT
@@ -107,12 +138,21 @@ public class AccountService {
 
         Account account = getEntity(accountId);
 
+        // Check if account is active
+        if (!account.isActive()) {
+            throw new AccountInactiveException(
+                    "Account is inactive"
+            );
+        }
+
         account.setBalance(
                 account.getBalance().add(amount)
         );
 
         accountRepository.save(account);
     }
+
+
 
 
     // WITHDRAW
@@ -127,6 +167,13 @@ public class AccountService {
 
         Account account = getEntity(accountId);
 
+        // Check if account is active
+        if (!account.isActive()) {
+            throw new AccountInactiveException(
+                    "Account is inactive"
+            );
+        }
+
         if (account.getBalance().compareTo(amount) < 0) {
             throw new InsufficientFundsException(
                     "Insufficient funds"
@@ -139,6 +186,7 @@ public class AccountService {
 
         accountRepository.save(account);
     }
+
 
 
     // INTERNAL METHOD - FIND ENTITY
