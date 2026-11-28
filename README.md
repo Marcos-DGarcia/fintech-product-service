@@ -29,7 +29,7 @@ Los controladores trabajan con DTOs, los servicios contienen las reglas de aplic
 
 ## Configuración
 
-Para ejecución con MySQL, configurar variables de entorno equivalentes a la configuración de `application.yaml`:
+Para ejecución con MySQL, configurar variables de entorno equivalentes a la configuración de `application.yml`:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/fintech_products
