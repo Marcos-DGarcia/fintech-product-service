@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "Fintech Product Service",
+    "description": "Colección única de Product Service para el trabajo práctico Fintech. Incluye los 17 endpoints reales de ProductController, AccountController, CardController y TransactionController, más 15 casos de error (32 solicitudes). No requiere entorno Postman externo ni usa scripts automáticos. Las operaciones que crean productos, modifican saldos o desactivan cuentas deben ejecutarse manualmente. Los IDs y los números de productos deben ajustarse a los datos reales; los valores 1 y 2 son ejemplos de una instalación demo y pueden ser distintos en otras bases. Los códigos 400, 404 y 409 están sujetos al manejo de excepciones de la aplicación y deben verificarse mediante ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar productos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products",
+        "description": "HTTP 200. Devuelve todas las cuentas y tarjetas registradas."
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar producto por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{productId}}",
+        "description": "HTTP 200 si existe; HTTP 404 si no se encuentra, según el manejador de excepciones."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar productos por usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/user/{{userId}}",
+        "description": "HTTP 200. Esta ruta la consume User Service mediante OpenFeign. Un usuario sin productos puede devolver una lista vacía."
+      },
+      "response": []
+    },
+    {
+      "name": "Crear cuenta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts",
+        "description": "HTTP 200 según AccountController (no 201). El número de cuenta de ejemplo debe ser único; cambiarlo si esta solicitud ya fue ejecutada.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"accountNumber\": \"ACC-POSTMAN-001\",\n  \"currency\": \"ARS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar cuentas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/accounts",
+        "description": "HTTP 200. Lista todas las cuentas."
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar cuenta por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/accounts/{{accountId}}",
+        "description": "HTTP 200 si existe; HTTP 404 si no se encuentra."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar cuentas por usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/accounts/user/{{userId}}",
+        "description": "HTTP 200. Lista las cuentas asociadas a un userId."
+      },
+      "response": []
+    },
+    {
+      "name": "Desactivar cuentas de un usuario (manual)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/accounts/user/{{userIdDesactivar}}/deactivate",
+        "description": "OPERACIÓN QUE MODIFICA DATOS. Ejecutar manualmente solo sobre un usuario de prueba cuyas cuentas tengan saldo cero; puede desactivar sus cuentas de forma permanente. Respuesta exitosa HTTP 200 sin body; si hay saldo distinto de cero, se espera HTTP 409."
+      },
+      "response": []
+    },
+    {
+      "name": "Depositar dinero (manual)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/accounts/{{accountId}}/deposit?amount=250.00",
+        "description": "OPERACIÓN QUE MODIFICA SALDOS. Verificar que accountId apunte a una cuenta activa. El importe amount se pasa en la URL, no en el body. HTTP 200 con la cuenta actualizada."
+      },
+      "response": []
+    },
+    {
+      "name": "Retirar dinero (manual)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/accounts/{{accountId}}/withdraw?amount=50.00",
+        "description": "OPERACIÓN QUE MODIFICA SALDOS. Se requiere cuenta activa y fondos suficientes. El importe amount se pasa en la URL, no en el body. HTTP 200 con la cuenta actualizada."
+      },
+      "response": []
+    },
+    {
+      "name": "Crear tarjeta de débito",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/cards/debit",
+        "description": "HTTP 200 según CardController. accountId debe corresponder a una cuenta existente y adecuada para userId. El número de tarjeta debe ser nuevo.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"accountId\": 1,\n  \"cardNumber\": \"4500000000000099\",\n  \"expirationDate\": \"2030-12-31\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear tarjeta de crédito",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/cards/credit",
+        "description": "HTTP 200 según CardController. creditLimit debe ser positivo y expirationDate futura. Cambiar cardNumber al repetir.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 1,\n  \"cardNumber\": \"5500000000000099\",\n  \"expirationDate\": \"2030-12-31\",\n  \"creditLimit\": 25000.0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar tarjeta por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cards/{{cardId}}",
+        "description": "HTTP 200 si existe; HTTP 404 si no se encuentra."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar tarjetas por usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cards/user/{{userId}}",
+        "description": "HTTP 200. Devuelve tarjetas de débito y crédito de un usuario."
+      },
+      "response": []
+    },
+    {
+      "name": "Transferir dinero (manual)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/transactions",
+        "description": "OPERACIÓN QUE MODIFICA SALDOS. Solo se admite TRANSFER. Usar dos cuentas activas, diferentes, con fondos suficientes en origen. HTTP 200 si la operación se completa.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"TRANSFER\",\n  \"originAccountId\": 1,\n  \"destinationAccountId\": 2,\n  \"amount\": 100.0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar transacciones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/transactions",
+        "description": "HTTP 200. Lista todas las transacciones registradas."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar transacciones por cuenta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/transactions/account/{{accountId}}",
+        "description": "HTTP 200. Busca transacciones asociadas a la cuenta."
+      },
+      "response": []
+    },
+    {
+      "name": "Casos de error (ejecución manual)",
+      "description": "Solicitudes separadas para validar errores HTTP y reglas de negocio. No son tests automatizados ni se ejecutan al importar. Revisar la descripción de cada caso antes de enviarlo.",
+      "item": [
+        {
+          "name": "404 · Producto inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{idInexistente}}",
+            "description": "Se espera HTTP 404 si el manejador de excepciones traduce la excepción de recurso inexistente."
+          },
+          "response": []
+        },
+        {
+          "name": "404 · Cuenta inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{idInexistente}}",
+            "description": "Se espera HTTP 404 para una cuenta inexistente."
+          },
+          "response": []
+        },
+        {
+          "name": "404 · Tarjeta inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/cards/{{idInexistente}}",
+            "description": "Se espera HTTP 404 para una tarjeta inexistente."
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Crear cuenta con userId cero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Se espera HTTP 400 por @Positive en AccountCreateDTO.userId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 0,\n  \"accountNumber\": \"ACC-INVALID-001\",\n  \"currency\": \"ARS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Crear cuenta con número vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "description": "Se espera HTTP 400 por @NotBlank en AccountCreateDTO.accountNumber.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"accountNumber\": \"\",\n  \"currency\": \"ARS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Débito con accountId inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/cards/debit",
+            "description": "Se espera HTTP 400 por @Positive en DebitCardCreateDTO.accountId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"accountId\": 0,\n  \"cardNumber\": \"4500000000000080\",\n  \"expirationDate\": \"2030-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Débito con fecha vencida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/cards/debit",
+            "description": "Se espera HTTP 400 por @Future en DebitCardCreateDTO.expirationDate.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"accountId\": 1,\n  \"cardNumber\": \"4500000000000081\",\n  \"expirationDate\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Crédito con límite cero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/cards/credit",
+            "description": "Se espera HTTP 400 por @DecimalMin(\"0.01\") en CreditCardCreateDTO.creditLimit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"cardNumber\": \"5500000000000080\",\n  \"expirationDate\": \"2030-12-31\",\n  \"creditLimit\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Crédito con fecha vencida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/cards/credit",
+            "description": "Se espera HTTP 400 por @Future en CreditCardCreateDTO.expirationDate.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"cardNumber\": \"5500000000000081\",\n  \"expirationDate\": \"2020-01-01\",\n  \"creditLimit\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Crédito sin número de tarjeta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/cards/credit",
+            "description": "Se espera HTTP 400 por @NotBlank en CreditCardCreateDTO.cardNumber.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"cardNumber\": \"\",\n  \"expirationDate\": \"2030-12-31\",\n  \"creditLimit\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 · Transacción con tipo inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "description": "Se espera HTTP 400 porque INVALID no es un TransactionType válido. Prueba de deserialización de JSON, sin modificar saldos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"INVALID\",\n  \"originAccountId\": 1,\n  \"destinationAccountId\": 2,\n  \"amount\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 · Depositar en cuenta inexistente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{idInexistente}}/deposit?amount=100.00",
+            "description": "Se espera HTTP 404 si la excepción por cuenta inexistente está correctamente mapeada; no debe modificar ningún saldo."
+          },
+          "response": []
+        },
+        {
+          "name": "Error de negocio · Depósito negativo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountId}}/deposit?amount=-100.00",
+            "description": "Debe rechazarse un importe negativo según la regla de negocio. Confirmar el código HTTP real (400 u otro según las excepciones implementadas). No ejecutar si la validación no está confirmada."
+          },
+          "response": []
+        },
+        {
+          "name": "Error de negocio · Retiro sin fondos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/{{accountId}}/withdraw?amount=999999999.00",
+            "description": "Debe rechazarse el retiro por saldo insuficiente. Confirmar el código HTTP real según el manejador de excepciones. No ejecutar contra cuentas que puedan tener un saldo superior al importe indicado."
+          },
+          "response": []
+        },
+        {
+          "name": "409 · Desactivar usuario con saldo",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/user/{{userIdConSaldo}}/deactivate",
+            "description": "Se espera HTTP 409 si este usuario tiene al menos una cuenta con saldo distinto de cero. Antes de enviar, comprobar que userIdConSaldo corresponde a ese caso; si las cuentas están todas en cero, la solicitud sí las desactivará."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "cardId",
+      "value": "9",
+      "type": "string"
+    },
+    {
+      "key": "userIdDesactivar",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "userIdConSaldo",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idInexistente",
+      "value": "999999",
+      "type": "string"
+    }
+  ]
+}
