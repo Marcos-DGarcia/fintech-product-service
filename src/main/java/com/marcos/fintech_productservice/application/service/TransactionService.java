@@ -89,6 +89,13 @@ public class TransactionService {
         Account destinationAccount =
                 accountService.getEntity(destinationAccountId);
 
+        // VALIDATE CURRENCY
+        if (!originAccount.getCurrency().equals(destinationAccount.getCurrency())) {
+            throw new IllegalArgumentException(
+                    "Transfers between different currencies are not allowed"
+            );
+        }
+
         accountService.withdraw(originAccountId, amount);
 
         accountService.deposit(destinationAccountId, amount);

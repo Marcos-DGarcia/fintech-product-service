@@ -10,6 +10,7 @@ import com.marcos.fintech_productservice.domain.port.ProductRepositoryPort;
 import com.marcos.fintech_productservice.dto.CardResponseDTO;
 import com.marcos.fintech_productservice.dto.CreditCardCreateDTO;
 import com.marcos.fintech_productservice.dto.DebitCardCreateDTO;
+import com.marcos.fintech_productservice.exception.AccountInactiveException;
 import com.marcos.fintech_productservice.exception.ProductNotFoundException;
 import com.marcos.fintech_productservice.mapper.CardMapper;
 
@@ -48,6 +49,13 @@ public class CardService {
         if (!account.getUserId().equals(dto.userId())) {
             throw new IllegalArgumentException(
                     "Account does not belong to user"
+            );
+
+        }
+        // VALIDATE ACTIVE ACCOUNT
+        if (!account.isActive()) {
+            throw new AccountInactiveException(
+                    "Cannot create a debit card for an inactive account"
             );
         }
 
