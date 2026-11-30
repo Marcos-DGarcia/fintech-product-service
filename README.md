@@ -633,7 +633,32 @@ Después de reiniciar Product Service, los 13 productos existentes en la base de
 
 Esta comprobación incluyó tanto productos creados manualmente durante las pruebas como los incorporados por `ProductDemoDataLoader`.
 
-## 14. Proyecto académico
+## 14. Revisión de código con GitHub Copilot
+
+Como parte del trabajo práctico integrador, se realizó una revisión técnica del código fuente mediante **GitHub Copilot**, utilizando la rama `main` del repositorio.
+
+Durante la revisión se analizaron las reglas de negocio financieras, validaciones, operaciones sobre cuentas y tarjetas, transferencias, persistencia, manejo de excepciones y arquitectura hexagonal simplificada.
+
+### Mejoras implementadas
+
+A partir de los hallazgos identificados por Copilot se incorporaron las siguientes correcciones:
+
+- **Validación de monedas en transferencias:** se impide transferir dinero entre cuentas con monedas diferentes sin un mecanismo de conversión. Las operaciones inválidas devuelven HTTP 400.
+- **Validación de cuentas activas:** se impide emitir tarjetas de débito asociadas a cuentas bancarias inactivas. Las solicitudes inválidas devuelven HTTP 400.
+
+Ambas correcciones fueron verificadas mediante pruebas manuales en Postman.
+
+También se ejecutó `mvnw clean verify`, obteniendo **21 pruebas aprobadas, sin fallos ni errores**.
+
+### Informe de revisión
+
+El detalle de los hallazgos identificados por Copilot, las decisiones técnicas tomadas y las verificaciones realizadas se encuentra disponible en:
+
+**[Ver informe de revisión con GitHub Copilot](docs/COPILOT_REVIEW.md)**
+
+Las modificaciones implementadas pueden consultarse en el historial de commits del repositorio.
+
+## 15. Proyecto académico
 
 **Diplomatura en Desarrollo de Software FinTech: IA y Microservicios**
 
