@@ -1,6 +1,7 @@
 
 package com.marcos.fintech_productservice.exception;
 
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -99,4 +100,17 @@ public class GlobalExceptionHandler {
                 )
         );
     }
+
+    // INVALID REQUEST BODY
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> invalidRequestBody(
+            HttpMessageNotReadableException ex
+    ) {
+
+        return response(
+                HttpStatus.BAD_REQUEST,
+                "Invalid request body or unsupported transaction type"
+        );
+    }
+
 }
